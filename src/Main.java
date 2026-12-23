@@ -1,21 +1,56 @@
 import java.util.Random;
 import java.util.Scanner;
 
-/** Point d'entrée du programme. */
+/** Point d'entrée du programme : menu, déroulement de la mission et bilan. */
 public class Main {
 
     private static final int NOMBRE_OBJETS = 12;
+    private static final int PAUSE_MS = 300; // pause entre deux déplacements automatiques
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
         System.out.println("=== Simulation Tri'Tanic ===");
         Scanner clavier = new Scanner(System.in);
-        Port port = new Port();
-        port.placerObjetsAuHasard(NOMBRE_OBJETS, new Random());
-        Robot robot = new Robot();
 
-        piloterAuClavier(clavier, port, robot);
-        afficherBilan(port, robot);
+        String choix = demanderMode(clavier);
+        if (!choix.equals("3")) {
+            Port port = new Port();
+            port.placerObjetsAuHasard(NOMBRE_OBJETS, new Random());
+            Robot robot = new Robot();
+
+            if (choix.equals("1")) {
+                piloterAutomatiquement(port, robot);
+            } else {
+                piloterAuClavier(clavier, port, robot);
+            }
+            afficherBilan(port, robot);
+        }
         clavier.close();
+    }
+
+    /** Redemande tant que la réponse n'est pas 1, 2 ou 3. */
+    private static String demanderMode(Scanner clavier) {
+        System.out.println("1. Mode automatique");
+        System.out.println("2. Mode manuel");
+        System.out.println("3. Quitter");
+        System.out.print("Votre choix : ");
+        while (clavier.hasNextLine()) {
+            String choix = clavier.nextLine().trim();
+            if (choix.equals("1") || choix.equals("2") || choix.equals("3")) {
+                return choix;
+            }
+            System.out.print("Choix invalide, tapez 1, 2 ou 3 : ");
+        }
+        return "3";
+    }
+
+    private static void piloterAutomatiquement(Port port, Robot robot) throws InterruptedException {
+        PiloteAutomatique pilote = new PiloteAutomatique();
+        afficherEtat(port, robot);
+        while (!missionFinie(port, robot)) {
+            robot.deplacer(pilote.choisirDirection(port, robot), port);
+            afficherEtat(port, robot);
+            Thread.sleep(PAUSE_MS);
+        }
     }
 
     private static void piloterAuClavier(Scanner clavier, Port port, Robot robot) {
