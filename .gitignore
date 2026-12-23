@@ -1,0 +1,7 @@
+# Fichiers compilés
+bin/
+*.class
+
+# Réglages personnels de l'éditeur
+.vscode/
+.idea/
